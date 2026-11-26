@@ -1,8 +1,9 @@
+
 WITH first_orders AS (
 
     SELECT
         customer_id,
-        MIN(order_date) AS first_order_date
+        MIN(CAST(order_date AS DATE)) AS first_order_date
     FROM {{ ref('stg_orders') }}
     GROUP BY customer_id
 
@@ -14,7 +15,10 @@ SELECT
     c.city,
     c.signup_date,
 
-    DATE_FORMAT(c.signup_date, 'yyyy-MM') AS signup_cohort,
+    DATE_FORMAT(
+        CAST(c.signup_date AS DATE),
+        'yyyy-MM'
+    ) AS signup_cohort,
 
     f.first_order_date
 
