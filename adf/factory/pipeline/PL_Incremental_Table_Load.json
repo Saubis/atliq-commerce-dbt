@@ -1,0 +1,233 @@
+{
+	"name": "PL_Incremental_Table_Load",
+	"properties": {
+		"activities": [
+			{
+				"name": "GetMetadataIncrementalFolder",
+				"type": "GetMetadata",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataset": {
+						"referenceName": "DS_ADLS_Binary_Folder",
+						"type": "DatasetReference",
+						"parameters": {
+							"directory": "@concat(     'bronze/',     pipeline().parameters.p_table_name,     '/ingest_date=',     formatDateTime(         pipeline().parameters.p_run_start_at,         'yyyy-MM-dd'     ) )"
+						}
+					},
+					"fieldList": [
+						"exists"
+					],
+					"storeSettings": {
+						"type": "AzureBlobFSReadSettings",
+						"recursive": true,
+						"enablePartitionDiscovery": false
+					},
+					"formatSettings": {
+						"type": "BinaryReadSettings"
+					}
+				}
+			},
+			{
+				"name": "IfIncrementalFolderExists",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "GetMetadataIncrementalFolder",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(activity('GetMetadataIncrementalFolder').output.exists,\ntrue)",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "DeleteIncrementalFolder",
+							"type": "Delete",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"dataset": {
+									"referenceName": "DS_ADLS_Binary_Folder",
+									"type": "DatasetReference",
+									"parameters": {
+										"directory": "@concat(     'bronze/',     pipeline().parameters.p_table_name,     '/ingest_date=',     formatDateTime(         pipeline().parameters.p_run_start_at,         'yyyy-MM-dd'     ) )"
+									}
+								},
+								"logStorageSettings": {
+									"linkedServiceName": {
+										"referenceName": "AzureDataLakeStorage1",
+										"type": "LinkedServiceReference"
+									}
+								},
+								"enableLogging": true,
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "CopyIncrementalTable",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "IfIncrementalFolderExists",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n    'SELECT * FROM [',\n    pipeline().parameters.p_source_schema,\n    '].[',\n    pipeline().parameters.p_table_name,\n    '] WHERE [',\n    pipeline().parameters.p_watermark_column,\n    '] > CONVERT(datetime2(0), ''',\n    formatDateTime(\n        pipeline().parameters.p_last_loaded_at,\n        'yyyy-MM-dd HH:mm:ss'\n    ),\n    ''', 120)'\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_AzureSQL_GenericTable",
+						"type": "DatasetReference",
+						"parameters": {
+							"schema": "@pipeline().parameters.p_source_schema",
+							"table_name": "@pipeline().parameters.p_table_name"
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_Bronze_Parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"directory": {
+								"value": "@concat('bronze/',pipeline().parameters.p_table_name,'/ingest_date=',formatDateTime(pipeline().parameters.p_run_start_at,'yyyy-MM-dd'))",
+								"type": "Expression"
+							},
+							"file_name": {
+								"value": "@concat(pipeline().parameters.p_table_name,'.parquet')",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "UpdateWatermark",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "CopyIncrementalTable",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_update_watermark]",
+					"storedProcedureParameters": {
+						"table_name": {
+							"value": {
+								"value": "@pipeline().parameters.p_table_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"run_start_at": {
+							"value": {
+								"value": "@pipeline().parameters.p_run_start_at",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "AzureSqlDatabase1",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"p_source_schema": {
+				"type": "string"
+			},
+			"p_table_name": {
+				"type": "string"
+			},
+			"p_watermark_column": {
+				"type": "string"
+			},
+			"p_last_loaded_at": {
+				"type": "string"
+			},
+			"p_run_start_at": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-11-11T10:30:25Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

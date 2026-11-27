@@ -1,0 +1,16 @@
+{
+	"name": "adf-atliq-commerce",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "8d1acd23-521c-4b66-b796-9db5144a3a51",
+		"tenantId": "c6e20e5a-9549-42c6-ba88-e75223f87ea2"
+	}
+}

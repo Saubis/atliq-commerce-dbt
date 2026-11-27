@@ -1,0 +1,24 @@
+{
+	"name": "TR_Atliq_Nightly",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "PL_Atliq_Master_Orchestration",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Hour",
+				"interval": 24,
+				"startTime": "2026-11-24T17:47:00",
+				"timeZone": "India Standard Time"
+			}
+		}
+	}
+}
