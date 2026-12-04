@@ -1,0 +1,39 @@
+# Secrets and local runtime state
+.env
+**/.env
+producer/.last_order_id
+**/.last_order_id
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Airflow local state: airflow.cfg contains generated keys; logs are noise
+airflow.cfg
+logs/
+airflow/logs/
+config/
+plugins/
+
+# Databricks / local editor artifacts
+.databricks/
+.DS_Store
+.vscode/
+
+# Phase 2 secrets and producer state
+**/.env
+**/.last_order_id
+
+# Airflow generated files
+**/airflow.cfg
+**/logs/
+
+# Python generated files
+**/__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+**/.venv/

@@ -6,3 +6,30 @@ dbt_packages/
 profiles.yml
 **/profiles.yml
 .env
+
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Airflow local configuration and logs
+**/airflow.cfg
+**/logs/
+*.log
+
+# Local producer state
+**/.last_order_id
+
+# Python generated files
+**/__pycache__/
+*.py[cod]
+.venv/
+**/.venv/
+
+# Databricks streaming checkpoints
+**/checkpoints/
+**/.ipynb_checkpoints/
+
+# Local dbt configuration
+profiles.yml
+**/profiles.yml
