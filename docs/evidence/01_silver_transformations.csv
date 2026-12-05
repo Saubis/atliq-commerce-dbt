@@ -1,0 +1,63 @@
+run_date,table_name,rule,rows_affected
+2026-11-12,clickstream,Bot session events removed,38414
+2026-11-21,clickstream,Bot session events removed,38414
+2026-11-11,clickstream,Bot session events removed,38414
+2026-11-12,clickstream,Events without session IDs removed,638
+2026-11-21,clickstream,Events without session IDs removed,638
+2026-11-11,clickstream,Events without session IDs removed,638
+2026-11-12,clickstream,Malformed JSON records quarantined,426
+2026-11-11,clickstream,Malformed JSON records quarantined,426
+2026-11-21,clickstream,Malformed JSON records quarantined,426
+2026-11-21,clickstream,Replayed events removed,2680
+2026-11-11,clickstream,Replayed events removed,2680
+2026-11-12,clickstream,Replayed events removed,2680
+2026-11-12,customers,Duplicate customer IDs removed,0
+2026-11-11,customers,Duplicate customer IDs removed,0
+2026-11-11,customers,Duplicate customer IDs removed,0
+2026-11-21,customers,Duplicate customer IDs removed,0
+2026-11-11,customers,Duplicate customer IDs removed,0
+2026-11-21,customers,Null customer IDs removed,0
+2026-11-11,customers,Null customer IDs removed,0
+2026-11-11,customers,Null customer IDs removed,0
+2026-11-11,customers,Null customer IDs removed,0
+2026-11-12,customers,Null customer IDs removed,0
+2026-11-11,customers,Unknown city values after mapping,0
+2026-11-11,customers,Unknown city values after mapping,0
+2026-11-11,customers,Unknown city values after mapping,0
+2026-11-12,customers,Unknown city values after mapping,0
+2026-11-21,customers,Unknown city values after mapping,0
+2026-11-21,marketing_spend,Blank or invalid spend rows removed,17
+2026-11-12,marketing_spend,Blank or invalid spend rows removed,17
+2026-11-11,marketing_spend,Blank or invalid spend rows removed,17
+2026-11-11,marketing_spend,Exact duplicate records removed,54
+2026-11-12,marketing_spend,Exact duplicate records removed,54
+2026-11-21,marketing_spend,Exact duplicate records removed,54
+2026-11-21,order_items,Duplicate order_item_id records removed,0
+2026-11-12,order_items,Duplicate order_item_id records removed,0
+2026-11-12,order_items,Duplicate order_item_id records removed,0
+2026-11-12,order_items,Null order_item_id records removed,0
+2026-11-21,order_items,Null order_item_id records removed,0
+2026-11-12,order_items,Null order_item_id records removed,0
+2026-11-11,products,Duplicate product IDs removed,0
+2026-11-12,products,Duplicate product IDs removed,0
+2026-11-21,products,Duplicate product IDs removed,0
+2026-11-11,products,Duplicate product IDs removed,0
+2026-11-11,products,Duplicate product IDs removed,0
+2026-11-12,products,Null product IDs removed,0
+2026-11-21,products,Null product IDs removed,0
+2026-11-11,products,Null product IDs removed,0
+2026-11-11,products,Null product IDs removed,0
+2026-11-11,products,Null product IDs removed,0
+2026-11-11,products,Unknown product categories after mapping,0
+2026-11-11,products,Unknown product categories after mapping,0
+2026-11-11,products,Unknown product categories after mapping,0
+2026-11-21,products,Unknown product categories after mapping,0
+2026-11-12,products,Unknown product categories after mapping,0
+2026-11-21,supplier_price_list,Exact duplicate rows removed,4
+2026-11-12,supplier_price_list,Exact duplicate rows removed,4
+2026-11-11,supplier_price_list,Exact duplicate rows removed,4
+2026-11-11,supplier_price_list,Exact duplicate rows removed,0
+2026-11-12,supplier_price_list,Exact duplicate rows removed,0
+2026-11-12,supplier_price_list,Unknown products removed,3
+2026-11-11,supplier_price_list,Unknown products removed,3
+2026-11-21,supplier_price_list,Unknown products removed,3
