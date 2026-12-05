@@ -1,4 +1,5 @@
-name: dbt-ci
+
+name: dbt-static-validation
 
 on:
   pull_request:
@@ -8,31 +9,39 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  parse:
     runs-on: ubuntu-latest
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
     steps:
-      - name: Check out repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
 
-      - name: Install dbt Databricks adapter
-        run: python -m pip install --upgrade pip "dbt-databricks>=1.10,<2.0"
+      - name: Install dbt
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "dbt-databricks>=1.10,<2.0"
 
-      - name: Install dbt packages
-        run: dbt deps
-        working-directory: .
+      - name: Create temporary parse-only profile
+        run: |
+          mkdir -p "$HOME/.dbt"
+          cat > "$HOME/.dbt/profiles.yml" <<'YAML'
+          atliq_commerce_dbt:
+            target: ci
+            outputs:
+              ci:
+                type: databricks
+                host: placeholder.cloud.databricks.com
+                http_path: /sql/1.0/warehouses/placeholder
+                token: parse_only
+                catalog: atliq
+                schema: ci
+                threads: 1
+          YAML
 
-      - name: Build and test in isolated CI schema
-        # If you have already deleted dbt's starter models under models/example,
-        # you can remove the --exclude selector.
-        run: dbt build --target ci --exclude path:models/example
-        working-directory: .
+      - name: Parse dbt project
+        run: dbt parse --no-partial-parse

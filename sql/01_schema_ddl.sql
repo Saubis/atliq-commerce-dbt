@@ -2,8 +2,6 @@
 --  AtliQ Commerce  |  OLTP Schema (Azure SQL Database)
 --  Normalized (3NF) operational database that powers the storefront.
 --  Run this FIRST, then run the 02..06 insert scripts in order.
--- WARNING: this script DROPS and recreates the existing dbo tables below.
--- Run only for initial setup or intentional rebuilds after backing up data.
 -- ============================================================================
 
 -- Optional: run once against the [master] database to create the DB.

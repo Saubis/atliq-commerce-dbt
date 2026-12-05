@@ -1,5 +1,13 @@
 # AtliQ Commerce — Phase 2 Real-Time Streaming
 
+## Actual implementation environment
+
+This submission uses **Databricks Free Edition (serverless)** for Phase 2. The implementation uses the `workspace.default` catalog/schema and the `availableNow=True` streaming execution pattern, with separate checkpoints for Bronze, Silver and Gold.
+
+The Azure Databricks configuration described later in this README is an alternative implementation route and was not used for the Free Edition execution evidence submitted here.
+
+The observed Gold revenue window and execution timing are documented in `docs/phase2_writeup.md`.
+
 This implementation is based on the supplied `Implementation_Guide_Phase2.docx` and starter assets. It builds the separate Phase 2 speed lane alongside Phase 1. It does **not** modify Phase 1's ADF batch pipeline or its `silver`/`gold` schemas.
 
 ## Target architecture
